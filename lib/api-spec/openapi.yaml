@@ -3,13 +3,15 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: ASCEND Fitness RPG API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: ai
+    description: AI workout generation
 paths:
   /healthz:
     get:
@@ -24,13 +26,123 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /ai/workout:
+    post:
+      operationId: generateWorkout
+      tags: [ai]
+      summary: Generate AI workout
+      description: Calls Gemini to generate a personalized anime-RPG workout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkoutGenerationInput"
+      responses:
+        "200":
+          description: Generated workout
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneratedWorkout"
+        "500":
+          description: AI generation failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    ApiError:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+    WorkoutGenerationInput:
+      type: object
+      required: [fitnessLevel, goal, equipment, trainingDaysPerWeek, injuriesToAvoid, className]
+      properties:
+        fitnessLevel:
+          type: string
+          enum: [beginner, intermediate, advanced]
+        goal:
+          type: string
+        equipment:
+          type: array
+          items:
+            type: string
+        trainingDaysPerWeek:
+          type: integer
+          minimum: 2
+          maximum: 6
+        injuriesToAvoid:
+          type: array
+          items:
+            type: string
+        className:
+          type: string
+        estimatedMinutes:
+          type: ["integer", "null"]
+
+    WorkoutExercise:
+      type: object
+      required: [id, name, realName, sets, reps, restSeconds, muscleGroups, instructions, flavorText, beginnerMod, advancedProg, phase]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        realName:
+          type: string
+        sets:
+          type: integer
+        reps:
+          type: string
+        restSeconds:
+          type: integer
+        muscleGroups:
+          type: array
+          items:
+            type: string
+        instructions:
+          type: string
+        flavorText:
+          type: string
+        beginnerMod:
+          type: string
+        advancedProg:
+          type: string
+        phase:
+          type: string
+
+    GeneratedWorkout:
+      type: object
+      required: [workoutName, lore, estimatedMinutes, xpReward, difficulty, exercises]
+      properties:
+        workoutName:
+          type: string
+        lore:
+          type: string
+        estimatedMinutes:
+          type: integer
+        xpReward:
+          type: integer
+        difficulty:
+          type: integer
+          minimum: 1
+          maximum: 5
+        exercises:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkoutExercise"
