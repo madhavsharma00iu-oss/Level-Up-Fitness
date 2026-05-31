@@ -11,10 +11,10 @@ version = "1.0.0"
 [[services]]
 name = "web"
 paths = [ "/" ]
-localPort = 3000
+localPort = 5173
 
 [services.env]
-PORT = "3000"
+PORT = "5173"
 BASE_PATH = "/"
 
 [services.development]

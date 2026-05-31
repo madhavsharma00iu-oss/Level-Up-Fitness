@@ -30,7 +30,14 @@ export default function OnboardingPage() {
   const [sleep, setSleep] = useState(7);
   const [charClass, setCharClass] = useState<CharacterClass>("Shadow Striker");
 
-  const go = (n: number) => { setDir(n); setStep(s => s + n); };
+  const go = (n: number) => {
+    if (n > 0) {
+      if (step === 1 && !name.trim()) { toast.error("Enter your hunter name first"); return; }
+      if (step === 4 && equipment.length === 0) { toast.error("Select at least one equipment option"); return; }
+    }
+    setDir(n);
+    setStep(s => s + n);
+  };
 
   const toggleEquipment = (e: Equipment) => {
     setEquipment(prev => prev.includes(e) ? prev.filter(x => x !== e) : [...prev, e]);

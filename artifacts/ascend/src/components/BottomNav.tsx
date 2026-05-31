@@ -13,21 +13,25 @@ export function BottomNav() {
   ];
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-40 bg-[#12121a]/90 backdrop-blur-md border-t border-[#00d4ff]/15 px-6 pb-safe pt-2 md:max-w-[480px] md:mx-auto pb-4">
-      <div className="flex justify-between items-center">
+    <div className="fixed bottom-0 left-0 right-0 z-40 bg-[#12121a]/95 backdrop-blur-md border-t border-[#00d4ff]/15 max-w-[480px] mx-auto pb-4 pt-2 px-2">
+      <div className="flex justify-around items-center">
         {navItems.map((item) => {
           const isActive = location === item.href;
           const Icon = item.icon;
           return (
             <Link key={item.href} href={item.href}>
-              <div 
-                className={`flex flex-col items-center justify-center w-12 h-12 rounded-xl transition-all duration-300 ${
-                  isActive 
-                    ? "text-[#00d4ff] glow-blue-sm scale-110" 
-                    : "text-gray-500 hover:text-gray-300"
+              <div
+                className={`flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 rounded-xl transition-all duration-200 ${
+                  isActive
+                    ? "text-[#00d4ff]"
+                    : "text-gray-600 hover:text-gray-400"
                 }`}
+                style={isActive ? { filter: "drop-shadow(0 0 6px rgba(0,212,255,0.5))" } : {}}
               >
-                <Icon size={isActive ? 24 : 20} strokeWidth={isActive ? 2.5 : 2} />
+                <Icon size={isActive ? 22 : 20} strokeWidth={isActive ? 2.5 : 1.8} />
+                <span className={`font-game tracking-wider transition-all ${isActive ? "text-[9px] text-[#00d4ff]" : "text-[8px] text-gray-700"}`}>
+                  {item.label.toUpperCase()}
+                </span>
               </div>
             </Link>
           );

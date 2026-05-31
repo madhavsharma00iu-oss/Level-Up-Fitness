@@ -106,6 +106,7 @@ export default function QuestPage() {
   const [sideQuestsOpen, setSideQuestsOpen] = useState(true);
   const [completedSideQuests, setCompletedSideQuests] = useState<string[]>([]);
   const [showCompleteOverlay, setShowCompleteOverlay] = useState(false);
+  const [didLevelUp, setDidLevelUp] = useState(false);
   const [stats, setStats] = useState<PlayerStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [exerciseDoneStates, setExerciseDoneStates] = useState<boolean[]>([]);
@@ -125,9 +126,12 @@ export default function QuestPage() {
   useEffect(() => { if (workout) setExerciseDoneStates(new Array(workout.exercises.length).fill(false)); }, [workout]);
 
   const generate = async () => {
-    if (!user) return;
+    if (!user) {
+      toast.error("Create a free account to generate AI workouts!");
+      return;
+    }
     const profile = await getUserProfile(user.id);
-    if (!profile) { toast.error("Profile not found"); return; }
+    if (!profile) { toast.error("Complete onboarding first to generate workouts"); return; }
     generateMutation.mutate({
       data: {
         fitnessLevel: profile.fitness_level,
@@ -157,8 +161,27 @@ export default function QuestPage() {
     let remaining = newXp;
     while (remaining >= getXpForNextLevel(newLevel)) { remaining -= getXpForNextLevel(newLevel); newLevel++; }
     const newRank = getRankForLevel(newLevel);
+    const leveledUp = newLevel > (stats.level ?? 1);
+
+    // Streak calculation
+    const today = new Date().toISOString().split("T")[0];
+    const yesterday = new Date(Date.now() - 86400000).toISOString().split("T")[0];
+    const lastDate = stats.last_workout_date;
+    let newStreak = stats.streak_current ?? 0;
+    if (lastDate === yesterday) {
+      newStreak = newStreak + 1;
+    } else if (lastDate !== today) {
+      newStreak = 1;
+    }
+    const newBestStreak = Math.max(newStreak, stats.streak_best ?? 0);
+
     await completeWorkout(workoutId, xpEarned, workout.estimatedMinutes);
-    await updatePlayerStats(user.id, { xp: remaining, level: newLevel, rank: newRank, total_workouts: (stats.total_workouts ?? 0) + 1 });
+    await updatePlayerStats(user.id, {
+      xp: remaining, level: newLevel, rank: newRank,
+      total_workouts: (stats.total_workouts ?? 0) + 1,
+      streak_current: newStreak, streak_best: newBestStreak,
+      last_workout_date: today,
+    });
     const hour = new Date().getHours();
     if (hour >= 22) {
       const unlocked = await getUnlockedAchievements(user.id);
@@ -174,6 +197,24 @@ export default function QuestPage() {
         toast("🩸 Achievement: First Blood unlocked!");
       }
     }
+    // 7-day streak achievement
+    if (newStreak >= 7) {
+      const unlocked = await getUnlockedAchievements(user.id);
+      if (!unlocked.find(a => a.achievement_key === "iron_will")) {
+        await unlockAchievement(user.id, "iron_will");
+        toast("🔥 Achievement: Iron Will unlocked!");
+      }
+    }
+    // 100 workouts achievement
+    if ((stats.total_workouts ?? 0) + 1 >= 100) {
+      const unlocked = await getUnlockedAchievements(user.id);
+      if (!unlocked.find(a => a.achievement_key === "centurion")) {
+        await unlockAchievement(user.id, "centurion");
+        toast("💯 Achievement: Centurion unlocked!");
+      }
+    }
+
+    setDidLevelUp(leveledUp);
     setShowCompleteOverlay(true);
     setCompletedDone(true);
   };
@@ -290,7 +331,7 @@ export default function QuestPage() {
       {showCompleteOverlay && workout && (
         <QuestCompleteOverlay
           xpEarned={workout.xpReward}
-          leveledUp={false}
+          leveledUp={didLevelUp}
           onContinue={() => { setShowCompleteOverlay(false); }}
         />
       )}

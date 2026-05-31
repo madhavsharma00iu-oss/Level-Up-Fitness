@@ -1,0 +1,1 @@
+- [Vite workflow port detection fix](vite-port-detection.md) — port 5173 + strictPort: false + no PORT env requirement resolves DIDNT_OPEN_A_PORT failures in ascend artifact

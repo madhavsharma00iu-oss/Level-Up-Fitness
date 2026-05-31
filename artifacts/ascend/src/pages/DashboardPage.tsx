@@ -8,7 +8,7 @@ import type { UserProfile, PlayerStats, WorkoutRecord, NutritionLog } from "@/li
 import { RANKS, getXpForNextLevel, calculateCalories, CHARACTER_CLASSES, SIDE_QUESTS } from "@/lib/types";
 import { Flame, Zap, Trophy, Star, TrendingUp } from "lucide-react";
 
-function AuraRing({ auraPoints, size = 100 }: { auraPoints: number; size?: number }) {
+function AuraRing({ auraPoints, size = 100, charClass = "Shadow Striker" }: { auraPoints: number; size?: number; charClass?: string }) {
   const tier = auraPoints >= 500 ? 5 : auraPoints >= 301 ? 4 : auraPoints >= 151 ? 3 : auraPoints >= 51 ? 2 : 1;
   const intensities = ["rgba(0,212,255,0.2)", "rgba(0,212,255,0.35)", "rgba(0,212,255,0.5)", "rgba(0,212,255,0.7)", "rgba(0,212,255,0.9)"];
   const glow = intensities[tier - 1];
@@ -20,7 +20,7 @@ function AuraRing({ auraPoints, size = 100 }: { auraPoints: number; size?: numbe
       transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
     >
       <div className="w-full h-full rounded-full border-2 border-[#00d4ff]/30 flex items-center justify-center bg-[#12121a]">
-        <span className="text-3xl">{CHARACTER_CLASSES[("Shadow Striker") as keyof typeof CHARACTER_CLASSES]?.icon || "⚔️"}</span>
+        <span className="text-3xl">{CHARACTER_CLASSES[charClass as keyof typeof CHARACTER_CLASSES]?.icon || "⚔️"}</span>
       </div>
     </motion.div>
   );
@@ -120,7 +120,7 @@ export default function DashboardPage() {
         {/* Player Card */}
         <div className="card-dark rounded-2xl p-4">
           <div className="flex items-center gap-4">
-            <AuraRing auraPoints={auraPoints} size={80} />
+            <AuraRing auraPoints={auraPoints} size={80} charClass={profile?.character_class ?? "Shadow Striker"} />
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1">
                 <span className="font-game text-xs text-gray-500 tracking-wider">LVL {level}</span>
